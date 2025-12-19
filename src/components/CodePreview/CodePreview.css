@@ -1,0 +1,140 @@
+.code-modal {
+    width: 900px;
+    max-width: 90vw;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.code-stats {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+
+.modal-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.modal-actions .btn.copied {
+    background: var(--accent-secondary);
+    border-color: var(--accent-secondary);
+}
+
+/* Code Container */
+.code-container {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    background: #0d1117;
+    border-top: 1px solid var(--border-primary);
+    border-bottom: 1px solid var(--border-primary);
+}
+
+/* Line Numbers */
+.line-numbers {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-md);
+    background: rgba(0, 0, 0, 0.3);
+    border-right: 1px solid var(--border-primary);
+    text-align: right;
+    user-select: none;
+    overflow: hidden;
+}
+
+.line-numbers span {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    min-width: 35px;
+}
+
+/* Code Content */
+.code-content {
+    flex: 1;
+    margin: 0;
+    padding: var(--space-md);
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    white-space: pre;
+    tab-size: 4;
+}
+
+.code-content .line {
+    min-height: 1.6em;
+}
+
+/* Syntax Highlighting */
+.code-content .comment {
+    color: #6a737d;
+    font-style: italic;
+}
+
+.code-content .preprocessor {
+    color: #f97583;
+}
+
+.code-content .keyword {
+    color: #ff7b72;
+}
+
+.code-content .gl-func {
+    color: #79c0ff;
+}
+
+.code-content .glut-func {
+    color: #a5d6ff;
+}
+
+.code-content .constant {
+    color: #ffa657;
+}
+
+.code-content .number {
+    color: #79c0ff;
+}
+
+.code-content .string {
+    color: #a5d6ff;
+}
+
+/* Compile Hint */
+.compile-hint {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.compile-hint code {
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--bg-primary);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-primary);
+}
+
+/* Custom scrollbar for code */
+.code-content::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.code-content::-webkit-scrollbar-corner {
+    background: transparent;
+}

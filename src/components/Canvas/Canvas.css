@@ -1,0 +1,94 @@
+.canvas-container {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
+}
+
+.canvas-container canvas {
+    display: block;
+}
+
+/* Info Overlay */
+.canvas-info {
+    position: absolute;
+    bottom: var(--space-md);
+    left: var(--space-md);
+    display: flex;
+    gap: var(--space-lg);
+    padding: var(--space-sm) var(--space-md);
+    background: rgba(22, 27, 34, 0.9);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.canvas-info .coord {
+    min-width: 80px;
+}
+
+.canvas-info .zoom {
+    color: var(--accent-primary);
+    font-weight: 500;
+}
+
+/* Tool Hint */
+.canvas-hint {
+    position: absolute;
+    top: var(--space-md);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: var(--space-sm) var(--space-lg);
+    background: rgba(22, 27, 34, 0.9);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    color: var(--text-muted);
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+.canvas-hint:empty {
+    display: none;
+}
+
+/* Rulers (optional) */
+.canvas-ruler {
+    position: absolute;
+    background: var(--bg-secondary);
+    color: var(--text-muted);
+    font-size: 9px;
+    font-family: var(--font-mono);
+}
+
+.canvas-ruler-horizontal {
+    top: 0;
+    left: 24px;
+    right: 0;
+    height: 24px;
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.canvas-ruler-vertical {
+    top: 24px;
+    left: 0;
+    bottom: 0;
+    width: 24px;
+    border-right: 1px solid var(--border-primary);
+}
+
+.canvas-ruler-corner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    background: var(--bg-tertiary);
+    border-right: 1px solid var(--border-primary);
+    border-bottom: 1px solid var(--border-primary);
+}
