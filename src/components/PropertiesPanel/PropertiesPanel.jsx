@@ -5,9 +5,11 @@ import './PropertiesPanel.css';
 
 function PropertiesPanel() {
     const { state, actions } = useEditor();
-    const selectedShape = actions.getSelectedShape();
+    const selectedShapes = actions.getSelectedShapes();
+    const selectedShape = selectedShapes.length === 1 ? selectedShapes[0] : null;
+    const multiSelect = selectedShapes.length > 1;
 
-    if (!selectedShape) {
+    if (selectedShapes.length === 0) {
         return (
             <div className="properties-panel">
                 <div className="panel-header">
@@ -16,6 +18,41 @@ function PropertiesPanel() {
                 <div className="properties-empty">
                     <Icons.Cursor />
                     <p>Select a shape to edit its properties</p>
+                </div>
+            </div>
+        );
+    }
+
+    // Multi-select view
+    if (multiSelect) {
+        return (
+            <div className="properties-panel">
+                <div className="panel-header">
+                    <span className="panel-title">Properties</span>
+                    <button
+                        className="panel-action-btn danger"
+                        onClick={() => actions.deleteSelectedShapes()}
+                        title="Delete Selected"
+                    >
+                        <Icons.Delete />
+                    </button>
+                </div>
+                <div className="properties-content">
+                    <div className="property-section">
+                        <span className="shape-type-badge">{selectedShapes.length} SHAPES SELECTED</span>
+                    </div>
+                    <div className="multi-select-actions">
+                        <button className="btn btn-secondary" onClick={() => actions.copyShapes()}>
+                            <Icons.Copy /> Copy
+                        </button>
+                        <button className="btn btn-secondary" onClick={() => actions.duplicateShapes()}>
+                            <Icons.Copy /> Duplicate
+                        </button>
+                    </div>
+                    <div className="multi-select-hint">
+                        <p>Use arrow keys to move</p>
+                        <p>Shift+Arrow for 10x speed</p>
+                    </div>
                 </div>
             </div>
         );

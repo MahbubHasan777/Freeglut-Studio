@@ -296,13 +296,34 @@
     transition: all var(--transition-fast);
 }
 
-.shape-item:hover .shape-copy-btn {
+.shape-item:hover .shape-copy-btn,
+.shape-item:hover .shape-delete-btn {
     opacity: 1;
 }
 
 .shape-copy-btn:hover {
     background: rgba(88, 166, 255, 0.2);
     color: var(--accent-primary);
+}
+
+.shape-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition: all var(--transition-fast);
+}
+
+.shape-delete-btn:hover {
+    background: rgba(248, 81, 73, 0.2);
+    color: var(--accent-danger);
 }
 
 /* Background Controls */

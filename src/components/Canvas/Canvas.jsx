@@ -247,8 +247,13 @@ function Canvas() {
             case 'select': {
                 const found = findShapeAtPosition(pos);
                 if (found) {
-                    actions.selectShape(found.shape.id);
-                    actions.setActiveLayer(found.layerId);
+                    if (e.ctrlKey) {
+                        // Ctrl+click to toggle selection
+                        actions.toggleShapeSelection(found.shape.id);
+                    } else {
+                        actions.selectShape(found.shape.id);
+                        actions.setActiveLayer(found.layerId);
+                    }
                     setTransformMode('move');
                     setDragStart(pos);
                 } else {
@@ -463,30 +468,14 @@ function Canvas() {
             return;
         }
 
-        // Handle shape transformation
-        if (transformMode === 'move' && dragStart && state.selectedShapeId) {
+        // Handle shape transformation (move all selected shapes)
+        if (transformMode === 'move' && dragStart && state.selectedShapeIds.length > 0) {
             const dx = pos.x - dragStart.x;
             const dy = pos.y - dragStart.y;
 
-            const shape = actions.getSelectedShape();
-            if (shape) {
-                if (shape.type === 'rectangle') {
-                    actions.updateShape(shape.id, { x: shape.x + dx, y: shape.y + dy });
-                } else if (shape.type === 'ellipse' || shape.type === 'circle' || shape.type === 'arc') {
-                    actions.updateShape(shape.id, { cx: shape.cx + dx, cy: shape.cy + dy });
-                } else if (shape.type === 'line') {
-                    actions.updateShape(shape.id, {
-                        x1: shape.x1 + dx, y1: shape.y1 + dy,
-                        x2: shape.x2 + dx, y2: shape.y2 + dy
-                    });
-                } else if (shape.type === 'polygon' || shape.type === 'bezier' || shape.type === 'quadBezier') {
-                    const newPoints = shape.points.map(p => ({ x: p.x + dx, y: p.y + dy }));
-                    actions.updateShape(shape.id, { points: newPoints });
-                } else if (shape.type === 'text') {
-                    actions.updateShape(shape.id, { x: shape.x + dx, y: shape.y + dy });
-                }
-                setDragStart(pos);
-            }
+            // Move all selected shapes
+            actions.moveSelectedShapes(dx, dy);
+            setDragStart(pos);
             return;
         }
 
@@ -646,10 +635,42 @@ function Canvas() {
     // Keyboard shortcuts
     useEffect(() => {
         const handleKeyDown = (e) => {
-            // Delete selected shape
-            if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedShapeId) {
+            // Delete selected shapes
+            if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedShapeIds.length > 0) {
                 e.preventDefault();
-                actions.deleteShape(state.selectedShapeId);
+                actions.deleteSelectedShapes();
+            }
+
+            // Copy (Ctrl+C)
+            if (e.ctrlKey && e.key === 'c' && state.selectedShapeIds.length > 0) {
+                e.preventDefault();
+                actions.copyShapes();
+            }
+
+            // Paste (Ctrl+V)
+            if (e.ctrlKey && e.key === 'v' && state.clipboard.length > 0) {
+                e.preventDefault();
+                actions.pasteShapes();
+            }
+
+            // Duplicate (Ctrl+D)
+            if (e.ctrlKey && e.key === 'd' && state.selectedShapeIds.length > 0) {
+                e.preventDefault();
+                actions.duplicateShapes();
+            }
+
+            // Arrow key movement
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) && state.selectedShapeIds.length > 0) {
+                e.preventDefault();
+                const step = e.shiftKey ? state.transformSettings.moveStep * 10 : state.transformSettings.moveStep;
+                let dx = 0, dy = 0;
+                switch (e.key) {
+                    case 'ArrowUp': dy = step; break;
+                    case 'ArrowDown': dy = -step; break;
+                    case 'ArrowLeft': dx = -step; break;
+                    case 'ArrowRight': dx = step; break;
+                }
+                actions.moveSelectedShapes(dx, dy);
             }
 
             // Undo/Redo
@@ -671,13 +692,12 @@ function Canvas() {
                 actions.deselectAll();
             }
 
-            // Tool shortcuts
+            // Tool shortcuts (only when not using Ctrl)
             if (!e.ctrlKey && !e.altKey) {
                 switch (e.key.toLowerCase()) {
                     case 'v': actions.setActiveTool('select'); break;
                     case 'r': actions.setActiveTool('rectangle'); break;
                     case 'e': actions.setActiveTool('ellipse'); break;
-                    case 'c': actions.setActiveTool('circle'); break;
                     case 'l': actions.setActiveTool('line'); break;
                     case 'p': actions.setActiveTool('polygon'); break;
                     case 'a': actions.setActiveTool('arc'); break;
@@ -692,7 +712,7 @@ function Canvas() {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [state.selectedShapeId, actions]);
+    }, [state.selectedShapeIds, state.clipboard, state.transformSettings, actions]);
 
     // Render canvas
     useEffect(() => {
@@ -770,7 +790,8 @@ function Canvas() {
             if (!layer.visible) continue;
 
             for (const shape of layer.shapes) {
-                renderShape(ctx, shape, state, canvasToScreen, shape.id === state.selectedShapeId);
+                const isSelected = state.selectedShapeIds.includes(shape.id);
+                renderShape(ctx, shape, state, canvasToScreen, isSelected);
             }
         }
 

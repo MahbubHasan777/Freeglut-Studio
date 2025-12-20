@@ -14,7 +14,17 @@ const initialState = {
         }
     ],
     activeLayerId: 'layer-1',
-    selectedShapeId: null,
+    selectedShapeIds: [], // Multi-select support
+
+    // Clipboard for copy/paste
+    clipboard: [],
+
+    // Transform settings
+    transformSettings: {
+        offsetX: 20,
+        offsetY: 20,
+        moveStep: 1
+    },
 
     // Viewport
     viewport: {
@@ -79,8 +89,18 @@ const ActionTypes = {
     ADD_SHAPE: 'ADD_SHAPE',
     UPDATE_SHAPE: 'UPDATE_SHAPE',
     DELETE_SHAPE: 'DELETE_SHAPE',
+    DELETE_SELECTED_SHAPES: 'DELETE_SELECTED_SHAPES',
     SELECT_SHAPE: 'SELECT_SHAPE',
+    TOGGLE_SHAPE_SELECTION: 'TOGGLE_SHAPE_SELECTION',
+    SELECT_SHAPES: 'SELECT_SHAPES',
     DESELECT_ALL: 'DESELECT_ALL',
+
+    // Clipboard & Transform
+    COPY_SHAPES: 'COPY_SHAPES',
+    PASTE_SHAPES: 'PASTE_SHAPES',
+    DUPLICATE_SHAPES: 'DUPLICATE_SHAPES',
+    MOVE_SELECTED_SHAPES: 'MOVE_SELECTED_SHAPES',
+    SET_TRANSFORM_SETTINGS: 'SET_TRANSFORM_SETTINGS',
 
     // Viewport
     SET_ZOOM: 'SET_ZOOM',
@@ -113,6 +133,44 @@ const ActionTypes = {
     // Bulk
     LOAD_STATE: 'LOAD_STATE'
 };
+
+// Helper function to transform shape position
+function transformShapePosition(shape, offsetX, offsetY) {
+    const transformed = { ...shape };
+
+    switch (shape.type) {
+        case 'rectangle':
+        case 'text':
+            transformed.x = (transformed.x || 0) + offsetX;
+            transformed.y = (transformed.y || 0) + offsetY;
+            break;
+        case 'ellipse':
+        case 'circle':
+        case 'arc':
+            transformed.cx = (transformed.cx || 0) + offsetX;
+            transformed.cy = (transformed.cy || 0) + offsetY;
+            break;
+        case 'line':
+            transformed.x1 = (transformed.x1 || 0) + offsetX;
+            transformed.y1 = (transformed.y1 || 0) + offsetY;
+            transformed.x2 = (transformed.x2 || 0) + offsetX;
+            transformed.y2 = (transformed.y2 || 0) + offsetY;
+            break;
+        case 'polygon':
+        case 'bezier':
+        case 'quadBezier':
+        case 'bezierPath':
+            if (shape.points) {
+                transformed.points = shape.points.map(p => ({
+                    x: p.x + offsetX,
+                    y: p.y + offsetY
+                }));
+            }
+            break;
+    }
+
+    return transformed;
+}
 
 // Reducer
 function editorReducer(state, action) {
@@ -169,7 +227,7 @@ function editorReducer(state, action) {
             return {
                 ...state,
                 activeLayerId: action.payload,
-                selectedShapeId: null
+                selectedShapeIds: []
             };
         }
 
@@ -196,7 +254,7 @@ function editorReducer(state, action) {
                         ? { ...layer, shapes: [...layer.shapes, newShape] }
                         : layer
                 ),
-                selectedShapeId: newShape.id
+                selectedShapeIds: [newShape.id]
             };
         }
 
@@ -221,21 +279,144 @@ function editorReducer(state, action) {
                     ...layer,
                     shapes: layer.shapes.filter(shape => shape.id !== action.payload)
                 })),
-                selectedShapeId: state.selectedShapeId === action.payload ? null : state.selectedShapeId
+                selectedShapeIds: state.selectedShapeIds.filter(id => id !== action.payload)
+            };
+        }
+
+        case ActionTypes.DELETE_SELECTED_SHAPES: {
+            return {
+                ...state,
+                layers: state.layers.map(layer => ({
+                    ...layer,
+                    shapes: layer.shapes.filter(shape => !state.selectedShapeIds.includes(shape.id))
+                })),
+                selectedShapeIds: []
             };
         }
 
         case ActionTypes.SELECT_SHAPE: {
             return {
                 ...state,
-                selectedShapeId: action.payload
+                selectedShapeIds: action.payload ? [action.payload] : []
+            };
+        }
+
+        case ActionTypes.TOGGLE_SHAPE_SELECTION: {
+            const shapeId = action.payload;
+            const isSelected = state.selectedShapeIds.includes(shapeId);
+            return {
+                ...state,
+                selectedShapeIds: isSelected
+                    ? state.selectedShapeIds.filter(id => id !== shapeId)
+                    : [...state.selectedShapeIds, shapeId]
+            };
+        }
+
+        case ActionTypes.SELECT_SHAPES: {
+            return {
+                ...state,
+                selectedShapeIds: action.payload
             };
         }
 
         case ActionTypes.DESELECT_ALL: {
             return {
                 ...state,
-                selectedShapeId: null
+                selectedShapeIds: []
+            };
+        }
+
+        // Clipboard & Transform Actions
+        case ActionTypes.COPY_SHAPES: {
+            const shapesToCopy = [];
+            for (const layer of state.layers) {
+                for (const shape of layer.shapes) {
+                    if (state.selectedShapeIds.includes(shape.id)) {
+                        shapesToCopy.push({ ...shape });
+                    }
+                }
+            }
+            return {
+                ...state,
+                clipboard: shapesToCopy
+            };
+        }
+
+        case ActionTypes.PASTE_SHAPES: {
+            if (state.clipboard.length === 0) return state;
+            const activeLayer = state.layers.find(l => l.id === state.activeLayerId);
+            if (!activeLayer || activeLayer.locked) return state;
+
+            const { offsetX, offsetY } = state.transformSettings;
+            const newShapeIds = [];
+            const newShapes = state.clipboard.map(shape => {
+                const newId = uuidv4();
+                newShapeIds.push(newId);
+                return transformShapePosition({ ...shape, id: newId }, offsetX, offsetY);
+            });
+
+            return {
+                ...state,
+                layers: state.layers.map(layer =>
+                    layer.id === state.activeLayerId
+                        ? { ...layer, shapes: [...layer.shapes, ...newShapes] }
+                        : layer
+                ),
+                selectedShapeIds: newShapeIds
+            };
+        }
+
+        case ActionTypes.DUPLICATE_SHAPES: {
+            const shapesToDuplicate = [];
+            for (const layer of state.layers) {
+                for (const shape of layer.shapes) {
+                    if (state.selectedShapeIds.includes(shape.id)) {
+                        shapesToDuplicate.push({ ...shape });
+                    }
+                }
+            }
+            if (shapesToDuplicate.length === 0) return state;
+
+            const activeLayer = state.layers.find(l => l.id === state.activeLayerId);
+            if (!activeLayer || activeLayer.locked) return state;
+
+            const { offsetX, offsetY } = state.transformSettings;
+            const newShapeIds = [];
+            const newShapes = shapesToDuplicate.map(shape => {
+                const newId = uuidv4();
+                newShapeIds.push(newId);
+                return transformShapePosition({ ...shape, id: newId }, offsetX, offsetY);
+            });
+
+            return {
+                ...state,
+                layers: state.layers.map(layer =>
+                    layer.id === state.activeLayerId
+                        ? { ...layer, shapes: [...layer.shapes, ...newShapes] }
+                        : layer
+                ),
+                selectedShapeIds: newShapeIds
+            };
+        }
+
+        case ActionTypes.MOVE_SELECTED_SHAPES: {
+            const { dx, dy } = action.payload;
+            return {
+                ...state,
+                layers: state.layers.map(layer => ({
+                    ...layer,
+                    shapes: layer.shapes.map(shape => {
+                        if (!state.selectedShapeIds.includes(shape.id)) return shape;
+                        return transformShapePosition(shape, dx, dy);
+                    })
+                }))
+            };
+        }
+
+        case ActionTypes.SET_TRANSFORM_SETTINGS: {
+            return {
+                ...state,
+                transformSettings: { ...state.transformSettings, ...action.payload }
             };
         }
 
@@ -459,6 +640,43 @@ export function EditorProvider({ children }) {
             dispatch({ type: ActionTypes.DESELECT_ALL });
         }, []),
 
+        // Multi-select
+        toggleShapeSelection: useCallback((id) => {
+            dispatch({ type: ActionTypes.TOGGLE_SHAPE_SELECTION, payload: id });
+        }, []),
+
+        selectShapes: useCallback((ids) => {
+            dispatch({ type: ActionTypes.SELECT_SHAPES, payload: ids });
+        }, []),
+
+        deleteSelectedShapes: useCallback(() => {
+            saveHistory();
+            dispatch({ type: ActionTypes.DELETE_SELECTED_SHAPES });
+        }, [saveHistory]),
+
+        // Clipboard & Transform
+        copyShapes: useCallback(() => {
+            dispatch({ type: ActionTypes.COPY_SHAPES });
+        }, []),
+
+        pasteShapes: useCallback(() => {
+            saveHistory();
+            dispatch({ type: ActionTypes.PASTE_SHAPES });
+        }, [saveHistory]),
+
+        duplicateShapes: useCallback(() => {
+            saveHistory();
+            dispatch({ type: ActionTypes.DUPLICATE_SHAPES });
+        }, [saveHistory]),
+
+        moveSelectedShapes: useCallback((dx, dy) => {
+            dispatch({ type: ActionTypes.MOVE_SELECTED_SHAPES, payload: { dx, dy } });
+        }, []),
+
+        setTransformSettings: useCallback((settings) => {
+            dispatch({ type: ActionTypes.SET_TRANSFORM_SETTINGS, payload: settings });
+        }, []),
+
         // Viewport
         setZoom: useCallback((zoom) => {
             dispatch({ type: ActionTypes.SET_ZOOM, payload: zoom });
@@ -530,12 +748,27 @@ export function EditorProvider({ children }) {
 
         // Utilities
         getSelectedShape: useCallback(() => {
+            // Returns first selected shape for backward compatibility
+            if (state.selectedShapeIds.length === 0) return null;
+            const firstId = state.selectedShapeIds[0];
             for (const layer of state.layers) {
-                const shape = layer.shapes.find(s => s.id === state.selectedShapeId);
+                const shape = layer.shapes.find(s => s.id === firstId);
                 if (shape) return shape;
             }
             return null;
-        }, [state.layers, state.selectedShapeId]),
+        }, [state.layers, state.selectedShapeIds]),
+
+        getSelectedShapes: useCallback(() => {
+            const shapes = [];
+            for (const layer of state.layers) {
+                for (const shape of layer.shapes) {
+                    if (state.selectedShapeIds.includes(shape.id)) {
+                        shapes.push(shape);
+                    }
+                }
+            }
+            return shapes;
+        }, [state.layers, state.selectedShapeIds]),
 
         getActiveLayer: useCallback(() => {
             return state.layers.find(l => l.id === state.activeLayerId);

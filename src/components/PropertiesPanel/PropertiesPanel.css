@@ -223,3 +223,29 @@
 .point-item .property-input-wrapper {
     flex: 1;
 }
+
+/* Multi-select */
+.multi-select-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+}
+
+.multi-select-actions .btn {
+    justify-content: center;
+}
+
+.multi-select-hint {
+    margin-top: var(--space-lg);
+    padding: var(--space-sm);
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    text-align: center;
+}
+
+.multi-select-hint p {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin: var(--space-xs) 0;
+}

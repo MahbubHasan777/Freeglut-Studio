@@ -282,10 +282,14 @@ function LayerPanel() {
                                 {layer.shapes.map((shape) => (
                                     <div
                                         key={shape.id}
-                                        className={`shape-item ${state.selectedShapeId === shape.id ? 'selected' : ''}`}
+                                        className={`shape-item ${state.selectedShapeIds.includes(shape.id) ? 'selected' : ''}`}
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            actions.selectShape(shape.id);
+                                            if (e.ctrlKey) {
+                                                actions.toggleShapeSelection(shape.id);
+                                            } else {
+                                                actions.selectShape(shape.id);
+                                            }
                                         }}
                                     >
                                         <span
@@ -297,11 +301,22 @@ function LayerPanel() {
                                             className="shape-copy-btn"
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                copyShapePoints(shape);
+                                                actions.selectShape(shape.id);
+                                                actions.duplicateShapes();
                                             }}
-                                            title="Copy Points"
+                                            title="Duplicate"
                                         >
                                             <Icons.Copy />
+                                        </button>
+                                        <button
+                                            className="shape-delete-btn"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                actions.deleteShape(shape.id);
+                                            }}
+                                            title="Delete"
+                                        >
+                                            <Icons.Delete />
                                         </button>
                                     </div>
                                 ))}
