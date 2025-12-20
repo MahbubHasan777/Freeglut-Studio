@@ -182,5 +182,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 <p align="center">
-  Made with ❤️ by [Mahbub Hasan](https://www.linkedin.com/in/mahbub-hasan-634766378/)
+  Made with ❤️ by <a href="https://www.linkedin.com/in/mahbub-hasan-634766378/">Mahbub Hasan</a>
 </p>
