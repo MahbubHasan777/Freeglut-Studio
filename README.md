@@ -58,7 +58,7 @@
    ```
 
 4. **Open in browser**
-   Navigate to `http://localhost:5173` (or the port shown in terminal)
+   Navigate to `http://localhost:3000` (or the port shown in terminal)
 
 ### Build for Production
 
@@ -171,7 +171,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details. (Not yet uploaded)
 
 ## 🙏 Acknowledgments
 
@@ -182,5 +182,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 <p align="center">
-  Made with ❤️ for OpenGL enthusiasts
+  Made with ❤️ by [Mahbub Hasan](https://www.linkedin.com/in/mahbub-hasan-634766378/)
 </p>
