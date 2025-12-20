@@ -120,6 +120,8 @@ function Canvas() {
 
             for (let j = layer.shapes.length - 1; j >= 0; j--) {
                 const shape = layer.shapes[j];
+                // Skip hidden shapes
+                if (shape.visible === false) continue;
                 if (isPointInShape(pos, shape)) {
                     return { shape, layerId: layer.id };
                 }
@@ -790,6 +792,9 @@ function Canvas() {
             if (!layer.visible) continue;
 
             for (const shape of layer.shapes) {
+                // Skip hidden shapes
+                if (shape.visible === false) continue;
+
                 const isSelected = state.selectedShapeIds.includes(shape.id);
                 renderShape(ctx, shape, state, canvasToScreen, isSelected);
             }

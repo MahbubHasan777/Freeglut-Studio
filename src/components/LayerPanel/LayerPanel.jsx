@@ -282,7 +282,7 @@ function LayerPanel() {
                                 {layer.shapes.map((shape) => (
                                     <div
                                         key={shape.id}
-                                        className={`shape-item ${state.selectedShapeIds.includes(shape.id) ? 'selected' : ''}`}
+                                        className={`shape-item ${state.selectedShapeIds.includes(shape.id) ? 'selected' : ''} ${shape.visible === false ? 'hidden-shape' : ''}`}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             if (e.ctrlKey) {
@@ -292,6 +292,16 @@ function LayerPanel() {
                                             }
                                         }}
                                     >
+                                        <button
+                                            className={`shape-visibility-btn ${shape.visible !== false ? 'visible' : ''}`}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                actions.toggleShapeVisibility(shape.id);
+                                            }}
+                                            title={shape.visible !== false ? 'Hide Shape' : 'Show Shape'}
+                                        >
+                                            {shape.visible !== false ? <Icons.Eye /> : <Icons.EyeOff />}
+                                        </button>
                                         <span
                                             className="shape-color"
                                             style={{ backgroundColor: shape.fillColor || '#3b82f6' }}

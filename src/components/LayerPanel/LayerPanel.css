@@ -326,6 +326,40 @@
     color: var(--accent-danger);
 }
 
+/* Shape Visibility Toggle */
+.shape-visibility-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.shape-visibility-btn:hover {
+    background: var(--bg-elevated);
+}
+
+.shape-visibility-btn.visible {
+    color: var(--accent-primary);
+}
+
+/* Hidden shape styling */
+.shape-item.hidden-shape {
+    opacity: 0.5;
+}
+
+.shape-item.hidden-shape .shape-label {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
 /* Background Controls */
 .background-controls {
     border-top: 1px solid var(--border-primary);

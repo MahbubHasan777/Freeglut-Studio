@@ -9,6 +9,8 @@ export function generateFreeGLUTCode(state) {
     for (const layer of layers) {
         if (layer.visible) {
             for (const shape of layer.shapes) {
+                // Skip hidden shapes
+                if (shape.visible === false) continue;
                 allShapes.push({ ...shape, layerName: layer.name });
             }
         }

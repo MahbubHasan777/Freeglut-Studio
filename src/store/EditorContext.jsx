@@ -94,6 +94,7 @@ const ActionTypes = {
     TOGGLE_SHAPE_SELECTION: 'TOGGLE_SHAPE_SELECTION',
     SELECT_SHAPES: 'SELECT_SHAPES',
     DESELECT_ALL: 'DESELECT_ALL',
+    TOGGLE_SHAPE_VISIBILITY: 'TOGGLE_SHAPE_VISIBILITY',
 
     // Clipboard & Transform
     COPY_SHAPES: 'COPY_SHAPES',
@@ -244,7 +245,8 @@ function editorReducer(state, action) {
                 strokeWidth: state.toolOptions.strokeWidth,
                 fillEnabled: state.toolOptions.fillEnabled,
                 strokeEnabled: state.toolOptions.strokeEnabled,
-                rotation: 0
+                rotation: 0,
+                visible: true
             };
 
             return {
@@ -323,6 +325,21 @@ function editorReducer(state, action) {
             return {
                 ...state,
                 selectedShapeIds: []
+            };
+        }
+
+        case ActionTypes.TOGGLE_SHAPE_VISIBILITY: {
+            const shapeId = action.payload;
+            return {
+                ...state,
+                layers: state.layers.map(layer => ({
+                    ...layer,
+                    shapes: layer.shapes.map(shape =>
+                        shape.id === shapeId
+                            ? { ...shape, visible: shape.visible === false ? true : false }
+                            : shape
+                    )
+                }))
             };
         }
 
@@ -653,6 +670,10 @@ export function EditorProvider({ children }) {
             saveHistory();
             dispatch({ type: ActionTypes.DELETE_SELECTED_SHAPES });
         }, [saveHistory]),
+
+        toggleShapeVisibility: useCallback((id) => {
+            dispatch({ type: ActionTypes.TOGGLE_SHAPE_VISIBILITY, payload: id });
+        }, []),
 
         // Clipboard & Transform
         copyShapes: useCallback(() => {
